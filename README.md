@@ -5,7 +5,7 @@
 registry hive, etcdump reads every file an investigation looks at under `/etc`, the users'
 homes and the spools, area by area, judges every item with persistence and hardening rules,
 and writes one text dump per area and one timeline in the c00pr 19-column format shared with
-masstin, caarea, faramir, allymacb, webfoot, exfilter, hivedump and hostsweep.
+masstin, caarea, faramir, allymacb, webfoot, leaktrail, hivedump and hostsweep.
 
 ```text
 etcdump -f uac-lnx01-linux-20261028.tar.gz -o lnx01-etc --summary
@@ -124,7 +124,7 @@ into `@@pb <done>/<total> <message>` lines for agentc00pr.
 - File owner and mode are not shown: evidencefs does not expose them yet, so set-uid shells and
   world-writable configuration cannot be flagged.
 - RPM databases are listed, not read; journald, logs and shell histories are not configuration
-  (exfilter, opentrail, caarea and masstin read them).
+  (leaktrail, opentrail, caarea and masstin read them).
 - udev rules are read under /etc only; the vendor rules under /lib are not.
 
 ## Build and test
