@@ -1,6 +1,6 @@
 [package]
 name = "etcdump"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "The configuration of every Linux root in an image or a triage package as text and as a CSV timeline: accounts, sudo, SSH, cron, systemd, shell profiles, preload, PAM, package sources and more, with deleted and previous versions, persistence rules and the c00pr 19-column format."
 authors = ["Tono Diaz (@jupyterj0nes)"]
