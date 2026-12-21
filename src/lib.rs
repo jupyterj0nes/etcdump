@@ -4,10 +4,19 @@
 //! panel. [`discover`] finds the Linux roots and their configuration files in any evidence
 //! evidencefs opens; [`parse`] turns one file into items; [`rules`] judges each item and
 //! fills the hunt tail; [`run::run`] does it all for a list of inputs; [`output`] writes the
-//! folder; [`diag`] holds every code a message can carry.
+//! folder; [`diag`] holds every code a message can carry. A timeline written before is worked
+//! on as a table by [`sheet`] (read, narrowed, marked, summed up, handed to agentc00pr), which
+//! the window ([`ui`], `etcdump --ui`) and the table options of the command line ([`desk`])
+//! share.
 
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
+// Unsafe code is refused everywhere but in the two modules that need a system call the
+// standard library does not have: `casefile` (which file a handle is of, on Windows) and
+// `sheet::machine` (how much memory is free, on Windows and macOS).
+#[allow(unsafe_code)]
+pub mod casefile;
+pub mod desk;
 pub mod diag;
 pub mod discover;
 pub mod filter;
@@ -17,7 +26,10 @@ pub mod parse;
 pub mod progress;
 pub mod rules;
 pub mod run;
+pub mod sheet;
 pub mod timeline;
+#[cfg(feature = "ui")]
+pub mod ui;
 
 #[cfg(test)]
 mod tests_e2e;

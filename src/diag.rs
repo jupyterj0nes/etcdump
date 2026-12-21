@@ -15,6 +15,13 @@
 //! | 500-599 | text dumps, inventory and the other outputs |
 //! | 600-649 | filters (grep, area, since, until) |
 //! | 650-699 | measuring rule rarity on reference evidence |
+//! | 730-759 | the window and the table options: a timeline read as a table |
+//! | 760-779 | the window and the table options: the filter |
+//! | 780-799 | the window and the table options: verdicts and notes |
+//! | 800-819 | the window and the table options: agentc00pr |
+//! | 820-839 | the window itself |
+//! | 840-859 | the window and the table options: tables written from a timeline |
+//! | 860-879 | the window and the table options: what is remembered of a timeline |
 //!
 //! The codes of the crate underneath, `EF###` (evidencefs), are shown as they are:
 //! etcdump drains its sink after each step and prints them with the same rules (errors and
@@ -246,6 +253,7 @@ pub fn catalog() -> Vec<Code> {
     all.extend_from_slice(crate::output::code::CODES);
     all.extend_from_slice(crate::filter::code::CODES);
     all.extend_from_slice(crate::measure::code::CODES);
+    all.extend_from_slice(crate::sheet::err::code::CODES);
     all.sort_by_key(|c| c.id);
     all
 }
@@ -276,12 +284,12 @@ mod tests {
         assert!(all.len() > 120, "many codes ({})", all.len());
         let mut seen = std::collections::HashSet::new();
         for c in &all {
-            assert!(c.id < 700, "{c} out of range");
+            assert!(c.id < 900, "{c} out of range");
             assert!(seen.insert(c.id), "code {} used twice", c.id);
             assert!(c.help.len() > 25, "{c}: help too short");
             assert!(c.name.chars().all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit() || ch == '_'), "{c}: name");
         }
-        let ranges: [(&[Code], std::ops::Range<u16>); 8] = [
+        let ranges: [(&[Code], std::ops::Range<u16>); 9] = [
             (crate::run::code::CODES, 0..100),
             (crate::discover::code::CODES, 100..200),
             (crate::parse::code::CODES, 200..350),
@@ -290,6 +298,7 @@ mod tests {
             (crate::output::code::CODES, 500..600),
             (crate::filter::code::CODES, 600..650),
             (crate::measure::code::CODES, 650..700),
+            (crate::sheet::err::code::CODES, 730..880),
         ];
         for (codes, range) in ranges {
             for c in codes {
