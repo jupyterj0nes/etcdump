@@ -1,4 +1,4 @@
-# rule	hits	items	points — measured by etcdump --measure on a clean reference host (a UAC collection and a triage of a stock Ubuntu 22.04 cloud image) (10017 items)
+# rule	hits	items	points — measured by etcdump --measure on the clean RangeForge LEO-LNX01 (UAC collection 2026-10-28 and triage 2026-11-03, Ubuntu 22.04 GCE) (10017 items)
 LNX-ACCOUNT-SHELL-ODD-PLACE	0	10017	40
 LNX-APT-HOOK	9	10017	30
 LNX-APT-SOURCE-PLAIN-IP	0	10017	40

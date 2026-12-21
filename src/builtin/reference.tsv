@@ -1,4 +1,4 @@
-# rule	area	path	key	value — items of a clean reference host on which a rule fired
+# rule	area	path	key	value — items of leo-lnx01, leo-lnx01 on which a rule fired
 LNX-APT-HOOK	sources	etc/apt/apt.conf.d/15update-stamp	APT::Update::Post-Invoke-Success	APT::Update::Post-Invoke-Success {"touch /var/lib/apt/periodic/update-success-stamp 2>/dev/null || true";};
 LNX-APT-HOOK	sources	etc/apt/apt.conf.d/20apt-esm-hook.conf	APT::Update::Pre-Invoke	APT::Update::Pre-Invoke {
 LNX-APT-HOOK	sources	etc/apt/apt.conf.d/20packagekit	APT::Update::Post-Invoke-Success	APT::Update::Post-Invoke-Success {
