@@ -103,6 +103,44 @@ carried on purpose (a group given `ALL=(ALL) NOPASSWD:ALL`) was left out of the 
 stays a finding. Measure your own golden image with
 `etcdump -d clean-host --measure -o measured` and give `--reference measured/reference.tsv`.
 
+## The window
+
+`etcdump --ui` opens a window on a timeline etcdump wrote before; it reads no evidence.
+
+```text
+etcdump -f web01.E01 -o out
+etcdump --ui --ui-timeline out/timeline.csv
+```
+
+- **Timeline**: a strip of the rows over time (drag on it for a time range) over the table of
+  the 19 columns under their own names, with fast filters (computer, area, user, state, item
+  type, hunt, verdict), a filter box, and the row picked in full: the file, the item and its
+  value, each rule that fired with its severity and why, the times of the file.
+- **Areas**, **Rules**, **Users**, **Files**: four summaries of the rows shown (what each area
+  holds on each computer, which rules fired and on how many items, what each account has to
+  its name, which files or folders the rows are of). Enter on a line shows its rows.
+- A verdict (`confirmed`, `suspicious`, `benign`) and a note on a row are written into the
+  `verdict` and `notes` columns of the CSV; every other byte of the file stays as it was.
+- The filter has `rule=NAME`, `severity=high|medium|low` and `technique=T1053.003`, read out
+  of `hunt_why`, and `path^etc/cron.d` for a folder with everything under it.
+- Everything the window does is an option of the command line with no window:
+  `--filter-out`, `--density-out`, `--areas-out`, `--rules-out`, `--users-out`, `--files-out`,
+  `--mark`, `--note`, `--state`, `--save-filter`, `--to-agentc00pr`.
+
+```text
+etcdump --ui-timeline out/timeline.csv --ui-filter "severity=high" --filter-out high.csv --rules-out -
+etcdump --ui-timeline out/timeline.csv --ui-filter "rule=LNX-UID0-ACCOUNT" --mark confirmed --note "second root"
+```
+
+What the window remembers of a timeline (the filter, the columns, the saved filters) is one
+small file: `timeline.etcdump` next to the timeline, or the `case.agentc00pr` of the agentc00pr
+case the timeline is in. agentc00pr opens the window on the rows picked there, and the window
+takes a timeline or the rows picked into a case. The window is drawn with OpenGL, or by the CPU
+where there is no graphics card; `--ui-renderer picture --ui-shot window.png` draws it with no
+screen. A timeline of 2,000,000 rows (749 MB) opens in under two seconds and 453 to 684 MB of
+memory (release build, 18 processors). All of it, with every option and code:
+[docs/window.md](docs/window.md).
+
 ## Reliability
 
 The output is the same byte for byte whatever `--threads` says and however often it runs:
@@ -135,5 +173,9 @@ into `@@pb <done>/<total> <message>` lines for agentc00pr.
 cargo build --release
 ETCDUMP_WRITE_DOCS=1 cargo test --release
 ```
+
+`cargo build --release --no-default-features` builds without the window (no graphics
+libraries); every command-line option stays. The tests open no window: they draw it into
+pictures in memory.
 
 AGPL-3.0-only. Tono Diaz (@jupyterj0nes).
