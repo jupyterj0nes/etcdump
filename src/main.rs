@@ -106,7 +106,7 @@ pub struct Cli {
 
     /// A reference list (the reference.tsv that --measure writes) of items a clean host of
     /// yours holds: rule hits on the very same items are habitual, not findings. Added to the
-    /// built-in reference (stock RangeForge lab hosts). Repeat for several.
+    /// built-in reference (a stock Ubuntu 22.04 cloud image). Repeat for several.
     #[arg(long, value_name = "FILE", help_heading = "Rules")]
     pub reference: Vec<PathBuf>,
 
@@ -227,7 +227,7 @@ pub fn cli_reference() -> String {
     let help = cmd.render_long_help().to_string();
     let mut s = String::from("# Command line\n\nGenerated from `etcdump --help` by `ETCDUMP_WRITE_DOCS=1 cargo test --release --bin etcdump cli_reference`; a test fails when this file is stale.\n\n```text\n");
     s.push_str(help.trim_end());
-    s.push_str("\n```\n\n## Exit codes\n\n| Code | Meaning |\n|-----:|---------|\n| 0 | Rows were written (or a listing, --codes, --explain or --measure succeeded) |\n| 1 | Nothing to write: no Linux root, no configuration, or the filters excluded every row |\n| 2 | The command line was wrong (no input, no output, a bad time or area, an unknown code to explain) |\n| 3 | The output folder or the timeline could not be written |\n\n## Environment\n\n| Variable | Effect |\n|----------|--------|\n| `ETCDUMP_PROGRESS_PIPE=1` | Progress as plain stderr lines `@@pb <done>/<total> <message>` (one per update, at most four a second, an empty `@@pb` at the end) for a parent program that draws the bar itself |\n\n## Examples\n\n```text\netcdump -d D:\\cases\\LNX01-triage -o D:\\cases\\LNX01-etc\netcdump -f uac-lnx01-linux-20261028.tar.gz -o out --summary\netcdump -f disk.E01 --hostname WEB01 --json -o out\netcdump -d triage --area sudo,ssh,keys,cron,systemd --only-hunted -o out\netcdump -d triage --rules D:\\rules\\linux --reference clean\\reference.tsv -o out\netcdump -d triage --grep /tmp/ --since 2026-11-01 -o out\netcdump -d clean-host-1 -d clean-host-2 --measure -o measured\netcdump --list-rules\netcdump --list-areas\netcdump --explain ED215\n```\n");
+    s.push_str("\n```\n\n## Exit codes\n\n| Code | Meaning |\n|-----:|---------|\n| 0 | Rows were written (or a listing, --codes, --explain or --measure succeeded) |\n| 1 | Nothing to write: no Linux root, no configuration, or the filters excluded every row |\n| 2 | The command line was wrong (no input, no output, a bad time or area, an unknown code to explain) |\n| 3 | The output folder or the timeline could not be written |\n\n## Environment\n\n| Variable | Effect |\n|----------|--------|\n| `ETCDUMP_PROGRESS_PIPE=1` | Progress as plain stderr lines `@@pb <done>/<total> <message>` (one per update, at most four a second, an empty `@@pb` at the end) for a parent program that draws the bar itself |\n\n## Examples\n\n```text\netcdump -d cases/srv01-triage -o cases/srv01-etc\netcdump -f uac-srv01-linux.tar.gz -o out --summary\netcdump -f disk.E01 --hostname WEB01 --json -o out\netcdump -d triage --area sudo,ssh,keys,cron,systemd --only-hunted -o out\netcdump -d triage --rules rules/linux --reference clean/reference.tsv -o out\netcdump -d triage --grep /tmp/ --since 2026-11-01 -o out\netcdump -d clean-host-1 -d clean-host-2 --measure -o measured\netcdump --list-rules\netcdump --list-areas\netcdump --explain ED215\n```\n");
     s
 }
 

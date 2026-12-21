@@ -97,7 +97,7 @@ Rules:
       --reference <FILE>
           A reference list (the reference.tsv that --measure writes) of items a clean host of yours
           holds: rule hits on the very same items are habitual, not findings. Added to the built-in
-          reference (stock RangeForge lab hosts). Repeat for several
+          reference (a stock Ubuntu 22.04 cloud image). Repeat for several
 
       --no-hunt
           Do not run any rule: the hunt columns stay empty and the run is a little faster
@@ -212,11 +212,11 @@ Help:
 ## Examples
 
 ```text
-etcdump -d D:\cases\LNX01-triage -o D:\cases\LNX01-etc
-etcdump -f uac-lnx01-linux-20261028.tar.gz -o out --summary
+etcdump -d cases/srv01-triage -o cases/srv01-etc
+etcdump -f uac-srv01-linux.tar.gz -o out --summary
 etcdump -f disk.E01 --hostname WEB01 --json -o out
 etcdump -d triage --area sudo,ssh,keys,cron,systemd --only-hunted -o out
-etcdump -d triage --rules D:\rules\linux --reference clean\reference.tsv -o out
+etcdump -d triage --rules rules/linux --reference clean/reference.tsv -o out
 etcdump -d triage --grep /tmp/ --since 2026-11-01 -o out
 etcdump -d clean-host-1 -d clean-host-2 --measure -o measured
 etcdump --list-rules

@@ -8,8 +8,8 @@ and writes one text dump per area and one timeline in the c00pr 19-column format
 masstin, caarea, faramir, allymacb, webfoot, leaktrail, hivedump and hostsweep.
 
 ```text
-etcdump -f uac-lnx01-linux-20261028.tar.gz -o lnx01-etc --summary
-etcdump -d D:\cases\LNX01-triage --area sudo,ssh,keys,cron,systemd --only-hunted -o out
+etcdump -f uac-srv01-linux.tar.gz -o srv01-etc --summary
+etcdump -d cases/srv01-triage --area sudo,ssh,keys,cron,systemd --only-hunted -o out
 etcdump -f web01.E01 --json -o out
 ```
 
@@ -93,14 +93,14 @@ A hit fills the row's analysis tail the way caarea does ([caarea docs/hunting.md
 
 The shipped rarity table and reference ([src/builtin/rarity.tsv](src/builtin/rarity.tsv),
 [src/builtin/reference.tsv](src/builtin/reference.tsv)) were measured with
-`etcdump --measure` on the clean RangeForge lab host LEO-LNX01 (Ubuntu 22.04 on GCE: its UAC
-collection of 2026-10-28 and its triage of 2026-11-03, 10,017 items). Four rules fired on stock
+`etcdump --measure` on a clean reference host (a stock Ubuntu 22.04 cloud image: a UAC
+collection and a triage of it, 10,017 items). Four rules fired on stock
 items there and are worth less than the 40-point bound: `LNX-APT-HOOK` (9 stock hooks:
 update-notifier, needrestart, packagekit, command-not-found, debconf, 30 points),
 `LNX-PRIVILEGED-GROUP-MEMBER` and `LNX-SUDO-NOPASSWD-ALL` (3 each: the cloud image's `ubuntu`
-user, google-sudoers, 35 points). Those stock items are habitual anywhere else. The lab's own
-deliberate weakness (`%Leadership ALL=(ALL) NOPASSWD:ALL`) was left out of the reference on
-purpose: it stays a finding. Measure your own golden image with
+user, google-sudoers, 35 points). Those stock items are habitual anywhere else. A weakness that host
+carried on purpose (a group given `ALL=(ALL) NOPASSWD:ALL`) was left out of the reference: it
+stays a finding. Measure your own golden image with
 `etcdump -d clean-host --measure -o measured` and give `--reference measured/reference.tsv`.
 
 ## Reliability
@@ -109,7 +109,9 @@ The output is the same byte for byte whatever `--threads` says and however often
 rows are sorted and deduplicated, diagnostics are absorbed in input and file order, the access
 times of host folders (which reading changes) are never used, and a tar unpacked to a temporary
 folder keeps only the modification time the archive stores (its creation and change times would
-be the moment of unpacking). Tests check it over synthetic trees and over the lab evidence.
+be the moment of unpacking). Tests check it over synthetic trees and, where it is named by environment variables
+(`ETCDUMP_LAB_UAC`, `ETCDUMP_LAB_TRIAGE`, `ETCDUMP_LAB_TGZ`, `ETCDUMP_LAB_EXT4`, see
+`tests/lab_data.rs`), over real evidence.
 
 ## Diagnostics and exit codes
 
