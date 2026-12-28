@@ -341,8 +341,12 @@ impl Default for FindOptions {
 
 /// Opens an evidence item the way etcdump reads it.
 pub fn open(path: &Path, snapshots: bool) -> crate::diag::Result<Evidence> {
+    open_selected(path, snapshots, &evidencefs::LvmSet::default())
+}
+
+pub(crate) fn open_selected(path: &Path, snapshots: bool, set: &evidencefs::LvmSet) -> crate::diag::Result<Evidence> {
     let opts = OpenOptions { snapshots, ..OpenOptions::default() };
-    let r = Evidence::open(path, &opts);
+    let r = set.open_item(path, &opts);
     crate::diag::surface_crates();
     match r {
         Ok(ev) => {

@@ -60,6 +60,7 @@ pub struct Options {
 #[derive(Clone, Debug)]
 pub struct Loaded {
     pub cf: ConfigFile,
+    pub origin: Option<std::sync::Arc<str>>,
     pub computer: String,
     /// Several inputs: the item name goes first in source_file.
     pub item_prefix: bool,
@@ -123,6 +124,10 @@ pub fn label_of(p: &std::path::Path) -> String {
 
 /// Opens one input and reads its configuration files (on the calling thread).
 pub fn read_item(path: &std::path::Path, opts: &Options, item_prefix: bool) -> ItemRead {
+    read_selected(path, opts, item_prefix, &evidencefs::LvmSet::default())
+}
+
+fn read_selected(path: &std::path::Path, opts: &Options, item_prefix: bool, set: &evidencefs::LvmSet) -> ItemRead {
     let label = label_of(path);
     let mut out = ItemRead { label: label.clone(), ..Default::default() };
     if !path.exists() {
@@ -130,7 +135,7 @@ pub fn read_item(path: &std::path::Path, opts: &Options, item_prefix: bool) -> I
         out.diags = crate::diag::drain();
         return out;
     }
-    let ev = match discover::open(path, !opts.no_vss) {
+    let ev = match discover::open_selected(path, !opts.no_vss, set) {
         Ok(ev) => ev,
         Err(_) => {
             out.diags = crate::diag::drain();
@@ -171,7 +176,7 @@ pub fn read_item(path: &std::path::Path, opts: &Options, item_prefix: bool) -> I
         };
         crate::diag::surface_crates();
         let dpkg_times = if cf.parser == parse::Parser::DpkgStatus { dpkg_cache.entry((cf.mount, cf.root.clone())).or_insert_with(|| discover::dpkg_times(&ev, cf.mount, &cf.root)).clone() } else { BTreeMap::new() };
-        out.files.push(Loaded { cf, computer: out.computer.clone(), item_prefix, bytes, too_large, dpkg_times });
+        out.files.push(Loaded { origin: ev.origin_prefix(cf.mount), cf, computer: out.computer.clone(), item_prefix, bytes, too_large, dpkg_times });
     }
     crate::diag::info(code::RUN_ITEM_DONE, format!("{label}: {} root(s), {} file(s)", out.roots.len(), out.files.len()));
     out.diags = crate::diag::drain();
@@ -252,7 +257,7 @@ pub fn process(l: &Loaded, set: &RuleSet, opts: &Options) -> (Vec<Row>, ParsedFi
             time_source: tsrc.to_string(),
             size: cf.entry.size,
             detail: format!("{}{line}{extra}", it.value),
-            source_file: source.clone(),
+            source_file: format!("{}{source}", l.origin.as_deref().unwrap_or_default()),
             tail: tail.clone(),
         });
         items.push((it, tail));
@@ -267,19 +272,22 @@ pub fn run(opts: &Options, progress: &(dyn Fn(usize, usize, &str) + Sync)) -> cr
     let threads = if opts.threads == 0 { std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1) } else { opts.threads };
     crate::diag::info(code::RUN_THREADS, format!("{threads}"));
     crate::diag::info(code::RUN_STARTED, format!("{} input(s), {threads} thread(s)", opts.inputs.len()));
-    let set = if opts.no_hunt {
+    let ruleset = if opts.no_hunt {
         crate::diag::info(rules::code::RULES_DISABLED, "--no-hunt");
         RuleSet::default()
     } else {
         RuleSet::load(!opts.no_builtin_rules, &opts.rules, &opts.reference)
     };
+    let set = evidencefs::LvmSet::for_inputs(opts.inputs.iter().map(|p| p.as_path()));
+    let set = &set;
+    let inputs: Vec<_> = opts.inputs.iter().filter(|p| !set.companion(p)).collect();
     let prefix = opts.inputs.len() > 1;
     progress(0, opts.inputs.len().max(1), "opening the evidence");
     // One thread per input, at most `threads` at a time; results kept in input order.
     let mut reads: Vec<ItemRead> = Vec::new();
-    for chunk in opts.inputs.chunks(threads.max(1)) {
+    for chunk in inputs.chunks(threads.max(1)) {
         let got: Vec<ItemRead> = std::thread::scope(|s| {
-            let handles: Vec<_> = chunk.iter().map(|p| s.spawn(move || read_item(p, opts, prefix))).collect();
+            let handles: Vec<_> = chunk.iter().map(|p| s.spawn(move || read_selected(p, opts, prefix, set))).collect();
             handles
                 .into_iter()
                 .zip(chunk)
@@ -310,7 +318,7 @@ pub fn run(opts: &Options, progress: &(dyn Fn(usize, usize, &str) + Sync)) -> cr
         loaded
             .par_iter()
             .map(|l| {
-                let (rows, pf) = process(l, &set, opts);
+                let (rows, pf) = process(l, &ruleset, opts);
                 let d = done.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
                 progress(d, total.max(1), &l.cf.rel);
                 (rows, pf, crate::diag::drain())
