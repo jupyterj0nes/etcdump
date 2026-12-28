@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 env:
-  EVIDENCEFS_REF: v0.1.1
+  EVIDENCEFS_REF: 728441e434341e4354d5f8ecebdbf1136c99c972
 
 jobs:
   build:
